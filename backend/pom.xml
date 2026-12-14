@@ -50,13 +50,13 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
-		<!-- Mensajería asíncrona con RabbitMQ (Spring AMQP) -->
+		<!-- Mensajería asíncrona con RabbitMQ -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-amqp</artifactId>
 		</dependency>
 
-		<!-- Streaming y Analítica con Apache Kafka (Spring Kafka) -->
+		<!-- Streaming y Analítica con Apache Kafka -->
 		<dependency>
 			<groupId>org.springframework.kafka</groupId>
 			<artifactId>spring-kafka</artifactId>
