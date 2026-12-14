@@ -1,0 +1,88 @@
+spring:
+  application:
+    name: backend
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/quehaypahacer?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:chapalele}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://login.microsoftonline.com/${AZURE_TENANT_ID:1abed6ed-c70a-4381-b9fe-0a67d2f0745e}/v2.0
+
+  rabbitmq:
+    addresses: ${RABBITMQ_ADDRESSES:}
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:quehaypahacer}
+    password: ${RABBITMQ_PASSWORD:quehaypahacer}
+    listener:
+      simple:
+        # ACK explicito: cada consumidor confirma con channel.basicAck / basicNack
+        acknowledge-mode: manual
+        # Un mensaje rechazado NO se reencola: viaja al Dead Letter Exchange
+        default-requeue-rejected: false
+        prefetch: 10
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+
+app:
+  azure:
+    tenant-id: ${AZURE_TENANT_ID:1abed6ed-c70a-4381-b9fe-0a67d2f0745e}
+    client-id: ${AZURE_CLIENT_ID:36bb5da3-29f4-4386-988b-244a844b285c}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  # Ninguna clase Java debe escribir estos nombres "a mano".
+  rabbitmq:
+    exchanges:
+      principal: recetas.exchange
+      dead-letter: recetas.dlx.exchange
+    queues:
+      tickets: recetas.tickets.queue
+      notificaciones: recetas.notificaciones.queue
+      favoritos: recetas.favoritos.queue
+      tickets-dlq: recetas.tickets.dlq
+      notificaciones-dlq: recetas.notificaciones.dlq
+      favoritos-dlq: recetas.favoritos.dlq
+    routing-keys:
+      tickets: recetas.ticket.generar
+      notificaciones: recetas.despensa.notificar
+      favoritos: recetas.favorito.marcar
+      tickets-dlq: recetas.ticket.dlq
+      notificaciones-dlq: recetas.despensa.dlq
+      favoritos-dlq: recetas.favorito.dlq
+
+  kafka:
+    topics:
+      ingredientes-despensa: analitica.despensa.ingredientes
+      ingredientes-cocina: analitica.cocina.ingredientes
+    replication-factor: 3
+    min-insync-replicas: 2
+    # Configuracion ajustada a cada flujo de datos
+    despensa:
+      partitions: 3             # alto volumen: cada alta/edicion/baja de despensa
+      retention-ms: 604800000   # 7 dias: dato de corto plazo
+      cleanup-policy: delete    # flujo de eventos, no estado por clave
+    cocina:
+      partitions: 2             # menor volumen: solo al cocinar
+      retention-ms: 2592000000  # 30 dias: historico para rankings
+      cleanup-policy: delete
+    consumer-concurrency: 2
+    consumer-groups:
+      analitica: quehaypahacer-analitica-group
+      auditoria: quehaypahacer-auditoria-group
+
+server:
+  port: ${SERVER_PORT:8080}

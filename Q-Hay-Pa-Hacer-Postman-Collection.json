@@ -1,0 +1,1178 @@
+{
+  "info": {
+    "name": "Q-Hay-Pa-Hacer API Tests",
+    "description": "Evidencia de pruebas de endpoints protegidos por JWT y Roles",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Obtener Mis Recetas (SIN Token - Espera 401)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/recetas/mis-recetas",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "recetas",
+            "mis-recetas"
+          ]
+        },
+        "description": "Debe fallar con estado 401 Unauthorized por falta de Bearer token."
+      },
+      "response": []
+    },
+    {
+      "name": "2. Obtener Mis Recetas (CON Token - Espera 200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer TU_TOKEN_JWT_AQUI",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/api/recetas/mis-recetas",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "recetas",
+            "mis-recetas"
+          ]
+        },
+        "description": "Debe retornar 200 OK asumiendo que se reemplace TU_TOKEN_JWT_AQUI por un token válido del frontend."
+      },
+      "response": []
+    },
+    {
+      "name": "3. Eliminar Receta (Sin Rol Admin - Espera 403)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer TU_TOKEN_JWT_AQUI",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/api/recetas/1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "recetas",
+            "1"
+          ]
+        },
+        "description": "Debe fallar con estado 403 Forbidden asumiendo un token válido pero de un usuario sin el rol Admin."
+      },
+      "response": []
+    },
+    {
+      "name": "RabbitMQ - Eventos y DLQ",
+      "item": [
+        {
+          "name": "1. Registrar Cocinado (Publica TicketCocinaEvent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notas\": \"Prueba de cocinado para publicar en RabbitMQ\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/historial/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "historial",
+                "1"
+              ]
+            },
+            "description": "Registra cocinado de receta 1 y tras commit en BD publica TicketCocinaEvent en recetas.tickets.queue."
+          },
+          "response": []
+        },
+        {
+          "name": "2. Agregar a Despensa (Publica NotificacionDespensaEvent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ingredienteId\": 1,\n  \"cantidad\": 2.0,\n  \"unidad\": \"KILOGRAMO\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/despensa",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "despensa"
+              ]
+            },
+            "description": "Agrega o actualiza ingrediente en despensa y publica NotificacionDespensaEvent (AGREGADO o ACTUALIZADO)."
+          },
+          "response": []
+        },
+        {
+          "name": "3. Test DLQ - Ticket Válido (ACK)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/rabbitmq/test/ticket-valido",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "admin",
+                "rabbitmq",
+                "test",
+                "ticket-valido"
+              ]
+            },
+            "description": "Publica TicketCocinaEvent válido (recetaId = 1). Espera 202 Accepted. Consumidor confirma con ACK."
+          },
+          "response": []
+        },
+        {
+          "name": "4. Test DLQ - Ticket Inválido (NACK -> DLQ)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/rabbitmq/test/ticket-invalido",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "admin",
+                "rabbitmq",
+                "test",
+                "ticket-invalido"
+              ]
+            },
+            "description": "Publica TicketCocinaEvent con recetaId = -1. Espera 202 Accepted. Consumidor hace NACK (requeue=false) y cae en recetas.tickets.dlq."
+          },
+          "response": []
+        },
+        {
+          "name": "5. Test DLQ - Notificación Inválida (NACK -> DLQ)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/rabbitmq/test/notificacion-invalida",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "admin",
+                "rabbitmq",
+                "test",
+                "notificacion-invalida"
+              ]
+            },
+            "description": "Publica NotificacionDespensaEvent con accion = null. Espera 202 Accepted. Consumidor hace NACK y cae en recetas.notificaciones.dlq."
+          },
+          "response": []
+        },
+        {
+          "name": "6. Test DLQ - Favorito Inválido (NACK -> DLQ)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/rabbitmq/test/favorito-invalido",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "admin",
+                "rabbitmq",
+                "test",
+                "favorito-invalido"
+              ]
+            },
+            "description": "Publica FavoritoEvent con recetaId = -1. Espera 202 Accepted. Consumidor hace NACK y cae en la 3ra DLQ: recetas.favoritos.dlq."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "RabbitMQ - Admin",
+      "item": [
+        {
+          "name": "1. Crear cola (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"demo.cola\",\n  \"durable\": true,\n  \"autoDelete\": false\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/admin/rabbitmq/queues",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "admin",
+                "rabbitmq",
+                "queues"
+              ]
+            },
+            "description": "Aparece en el panel :15672"
+          },
+          "response": []
+        },
+        {
+          "name": "2. Estado de cola (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/rabbitmq/queues/recetas.tickets.queue",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "admin",
+                "rabbitmq",
+                "queues",
+                "recetas.tickets.queue"
+              ]
+            },
+            "description": "messageCount y consumerCount"
+          },
+          "response": []
+        },
+        {
+          "name": "3. Crear exchange (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"demo.exchange\",\n  \"type\": \"topic\",\n  \"durable\": true\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/admin/rabbitmq/exchanges",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "admin",
+                "rabbitmq",
+                "exchanges"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "4. Crear binding (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"queue\": \"demo.cola\",\n  \"exchange\": \"recetas.exchange\",\n  \"routingKey\": \"recetas.demo.*\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/admin/rabbitmq/bindings",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "admin",
+                "rabbitmq",
+                "bindings"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "5. Eliminar binding (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"queue\": \"demo.cola\",\n  \"exchange\": \"recetas.exchange\",\n  \"routingKey\": \"recetas.demo.*\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/admin/rabbitmq/bindings",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "admin",
+                "rabbitmq",
+                "bindings"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "6. Eliminar exchange (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/rabbitmq/exchanges/demo.exchange",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "admin",
+                "rabbitmq",
+                "exchanges",
+                "demo.exchange"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "7. Eliminar cola (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/rabbitmq/queues/demo.cola",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "admin",
+                "rabbitmq",
+                "queues",
+                "demo.cola"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "E1. Nombre vacío (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/admin/rabbitmq/queues",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "admin",
+                "rabbitmq",
+                "queues"
+              ]
+            },
+            "description": "Detalle por campo"
+          },
+          "response": []
+        },
+        {
+          "name": "E2. Nombre inválido (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"mi cola!\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/admin/rabbitmq/queues",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "admin",
+                "rabbitmq",
+                "queues"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "E3. Tipo de exchange inválido (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"x\",\n  \"type\": \"raro\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/admin/rabbitmq/exchanges",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "admin",
+                "rabbitmq",
+                "exchanges"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "E4. Cola inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/rabbitmq/queues/no.existe",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "admin",
+                "rabbitmq",
+                "queues",
+                "no.existe"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "E5. Borrar cola del sistema (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/rabbitmq/queues/recetas.tickets.queue",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "admin",
+                "rabbitmq",
+                "queues",
+                "recetas.tickets.queue"
+              ]
+            },
+            "description": "Protegida"
+          },
+          "response": []
+        },
+        {
+          "name": "E6. Sin token (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/rabbitmq/queues/recetas.tickets.queue",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "admin",
+                "rabbitmq",
+                "queues",
+                "recetas.tickets.queue"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Kafka - Streaming & Analítica (Evaluación 5)",
+      "item": [
+        {
+          "name": "K1. Analítica - Resumen General (Público)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/analitica/resumen",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "analitica", "resumen"]
+            },
+            "description": "Retorna métricas consolidadas en tiempo real: total de eventos procesados y top 5 de ingredientes."
+          },
+          "response": []
+        },
+        {
+          "name": "K2. Analítica - Top Ingredientes Más Comunes (Despensa)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/analitica/ingredientes/mas-comunes?limite=10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "analitica", "ingredientes", "mas-comunes"],
+              "query": [{"key": "limite", "value": "10"}]
+            },
+            "description": "Retorna el ranking de ingredientes más frecuentes en las despensas acumulados vía Kafka."
+          },
+          "response": []
+        },
+        {
+          "name": "K3. Analítica - Top Ingredientes Más Cocinados (Cocina)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/analitica/ingredientes/mas-cocinados?limite=10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "analitica", "ingredientes", "mas-cocinados"],
+              "query": [{"key": "limite", "value": "10"}]
+            },
+            "description": "Retorna el ranking de ingredientes que más se utilizan al cocinar recetas."
+          },
+          "response": []
+        },
+        {
+          "name": "K4. Admin Kafka - Listar Tópicos (Con Token)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/kafka/topics",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "admin", "kafka", "topics"]
+            },
+            "description": "Inspecciona en caliente los tópicos de Kafka, número de particiones, factor de replicación y configuraciones."
+          },
+          "response": []
+        },
+        {
+          "name": "K5. Admin Kafka - Detalle Tópico Despensa (Con Token)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/kafka/topics/analitica.despensa.ingredientes",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "admin", "kafka", "topics", "analitica.despensa.ingredientes"]
+            },
+            "description": "Retorna particiones, replicación y retención del tópico analítico de despensa."
+          },
+          "response": []
+        },
+        {
+          "name": "K6. Admin Kafka - Crear Nuevo Tópico (Con Token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"analitica.nuevo.topico\",\n  \"partitions\": 2,\n  \"replicationFactor\": 1,\n  \"retentionMs\": 604800000,\n  \"cleanupPolicy\": \"delete\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/admin/kafka/topics",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "admin", "kafka", "topics"]
+            },
+            "description": "Crea programáticamente un nuevo tópico en el clúster Kafka."
+          },
+          "response": []
+        },
+        {
+          "name": "K7. Admin Kafka - Eliminar Tópico (Con Token)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/kafka/topics/analitica.nuevo.topico",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "admin", "kafka", "topics", "analitica.nuevo.topico"]
+            },
+            "description": "Elimina en caliente un tópico en el broker Kafka."
+          },
+          "response": []
+        },
+        {
+          "name": "K8. Admin Kafka - Listar Consumer Groups (Con Token)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/kafka/consumer-groups",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "admin", "kafka", "consumer-groups"]
+            },
+            "description": "Inspecciona los grupos de consumidores registrados y su estado (STABLE, EMPTY, etc.)."
+          },
+          "response": []
+        },
+        {
+          "name": "K8a. Admin Kafka - Modificar Config Tópico (Con Token)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"retentionMs\": 86400000\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/admin/kafka/topics/analitica.cocina.ingredientes/config",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "admin", "kafka", "topics", "analitica.cocina.ingredientes", "config"]
+            },
+            "description": "Modifica en caliente la configuración (retention.ms, cleanup.policy) de un tópico existente."
+          },
+          "response": []
+        },
+        {
+          "name": "K8b. Admin Kafka - Modificar Config Inválida (400)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cleanupPolicy\": \"borrar\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/admin/kafka/topics/analitica.cocina.ingredientes/config",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "admin", "kafka", "topics", "analitica.cocina.ingredientes", "config"]
+            },
+            "description": "Verifica validación 400 cuando cleanupPolicy es inválida."
+          },
+          "response": []
+        },
+        {
+          "name": "K8c. Admin Kafka - Aumentar Particiones (Con Token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"totalPartitions\": 4\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/admin/kafka/topics/analitica.cocina.ingredientes/partitions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "admin", "kafka", "topics", "analitica.cocina.ingredientes", "partitions"]
+            },
+            "description": "Aumenta el total de particiones de un tópico existente."
+          },
+          "response": []
+        },
+        {
+          "name": "K8d. Admin Kafka - Disminuir Particiones (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"totalPartitions\": 1\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/admin/kafka/topics/analitica.cocina.ingredientes/partitions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "admin", "kafka", "topics", "analitica.cocina.ingredientes", "partitions"]
+            },
+            "description": "Verifica validación 400 ya que Kafka solo permite aumentar particiones."
+          },
+          "response": []
+        },
+        {
+          "name": "K8e. Admin Kafka - Detalle Consumer Group (Con Token)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/kafka/consumer-groups/quehaypahacer-analitica-group",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "admin", "kafka", "consumer-groups", "quehaypahacer-analitica-group"]
+            },
+            "description": "Inspecciona miembros, offsets por partición y lag total de un consumer group."
+          },
+          "response": []
+        },
+        {
+          "name": "K8f. Admin Kafka - Consumer Group Inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/kafka/consumer-groups/fantasma",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "admin", "kafka", "consumer-groups", "fantasma"]
+            },
+            "description": "Verifica respuesta 404 al consultar un consumer group que no existe."
+          },
+          "response": []
+        },
+        {
+          "name": "K9. Test Streaming - Simular Evento Despensa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/kafka/test/evento-despensa?ingrediente=Palta&cantidad=2.0&unidad=UNIDAD",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "admin", "kafka", "test", "evento-despensa"],
+              "query": [
+                {"key": "ingrediente", "value": "Palta"},
+                {"key": "cantidad", "value": "2.0"},
+                {"key": "unidad", "value": "UNIDAD"}
+              ]
+            },
+            "description": "Emite directamente un evento al tópico de despensa para verificar la agregación en streaming."
+          },
+          "response": []
+        },
+        {
+          "name": "K10. Test Streaming - Simular Evento Cocina",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/kafka/test/evento-cocina?receta=Completos%20Italianos&ingrediente=Palta",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "admin", "kafka", "test", "evento-cocina"],
+              "query": [
+                {"key": "receta", "value": "Completos Italianos"},
+                {"key": "ingrediente", "value": "Palta"}
+              ]
+            },
+            "description": "Emite directamente un evento al tópico de cocina para verificar la agregación de ingredientes usados."
+          },
+          "response": []
+        },
+        {
+          "name": "K11. Test Error Handling - Enviar Evento Inválido (DefaultErrorHandler)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/kafka/test/evento-invalido",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "admin", "kafka", "test", "evento-invalido"]
+            },
+            "description": "Prueba de resiliencia: envía un payload inválido para comprobar que DefaultErrorHandler captura el error y registra los logs sin tumbar el listener."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
