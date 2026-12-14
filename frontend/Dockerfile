@@ -6,7 +6,6 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
-# Argumentos de compilación para Vite (Variables de entorno inyectables)
 ARG VITE_API_URL
 ARG VITE_AZURE_CLIENT_ID
 ARG VITE_AZURE_TENANT_ID
@@ -17,7 +16,7 @@ ENV VITE_AZURE_CLIENT_ID=$VITE_AZURE_CLIENT_ID
 ENV VITE_AZURE_TENANT_ID=$VITE_AZURE_TENANT_ID
 ENV VITE_REDIRECT_URI=$VITE_REDIRECT_URI
 
-# Copiar código fuente y compilar bundle de producción
+# Copiar codigo fuente y compilar bundle de produccion
 COPY . ./
 RUN npm run build
 

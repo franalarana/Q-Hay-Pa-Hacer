@@ -10,10 +10,8 @@ function App() {
   return (
     <Router>
       <Routes>
-        {/* Ruta pública principal (Landing Page) */}
         <Route path="/" element={isAuthenticated ? <Navigate to="/dashboard" /> : <Landing />} />
         
-        {/* Ruta de Login separada por si se necesita (aunque Landing ya tiene el botón) */}
         <Route 
           path="/login" 
           element={!isAuthenticated ? <Login /> : <Navigate to="/dashboard" />} 

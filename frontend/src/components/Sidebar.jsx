@@ -16,7 +16,6 @@ const UNIDADES_DISPONIBLES = [
   { value: 'PIZCA', label: 'Pizca' }
 ];
 
-// cambios aqui
 export const getIngredienteEmoji = (nombre = '') => {
   const n = (nombre || '').toLowerCase().trim();
   if (n.includes('huevo')) return '🥚';
@@ -52,7 +51,6 @@ export const getIngredienteEmoji = (nombre = '') => {
   if (n.includes('vino')) return '🍷';
   return '🥗';
 };
-// hasta aqui
 
 export default function Sidebar({ onDespensaChange }) {
   const [despensa, setDespensa] = useState([]);
@@ -68,7 +66,6 @@ export default function Sidebar({ onDespensaChange }) {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  // cambios aqui
   const [editingId, setEditingId] = useState(null);
   const [editCantidad, setEditCantidad] = useState(1);
   const [editUnidad, setEditUnidad] = useState('UNIDAD');
@@ -96,14 +93,12 @@ export default function Sidebar({ onDespensaChange }) {
       setSavingEdit(false);
     }
   };
-  // hasta aqui
 
-  // Estado para crear un ingrediente propio (no está en el catálogo)
   const [creandoNuevo, setCreandoNuevo] = useState(false);
   const [nuevoNombre, setNuevoNombre] = useState('');
   const [nuevoCategoria, setNuevoCategoria] = useState('');
 
-  // Cargar catálogo de ingredientes y despensa del usuario
+  // Cargar catalogo de ingredientes y despensa del usuario
   const cargarDatos = async () => {
     try {
       setLoading(true);
@@ -127,7 +122,7 @@ export default function Sidebar({ onDespensaChange }) {
     cargarDatos();
   }, []);
 
-  // Manejar adición o actualización en la despensa
+  // Manejar adicion o actualizacion en la despensa
   const handleGuardarIngrediente = async (e) => {
     e.preventDefault();
 
@@ -181,7 +176,6 @@ export default function Sidebar({ onDespensaChange }) {
     }
   };
 
-  // Ajuste rápido de cantidad (+ / -)
   const handleCambiarCantidad = async (item, delta) => {
     const nuevaCantidad = Math.max(0.5, item.cantidad + delta);
     try {
@@ -205,10 +199,10 @@ export default function Sidebar({ onDespensaChange }) {
     }
   };
 
-  // Categorías únicas del catálogo, para el selector de "ingrediente propio"
+  // Categorias unicas del catalogo, para el selector de "ingrediente propio"
   const categoriasExistentes = [...new Set(catalogo.map(ing => ing.categoria))].sort();
 
-  // Filtrado de ingredientes en la despensa según el buscador
+  // Filtrado de ingredientes en la despensa segun el buscador
   const ingredientesFiltrados = despensa.filter(item =>
     item.nombreIngrediente.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -232,7 +226,7 @@ export default function Sidebar({ onDespensaChange }) {
         <Search size={18} color="#666" className="sidebar-search-icon" />
       </div>
 
-      {/* Botón para abrir formulario de agregar */}
+      {/* Boton para abrir formulario de agregar */}
       {!showForm && (
         <button
           className="btn btn-primary sidebar-add-button"
@@ -395,7 +389,6 @@ export default function Sidebar({ onDespensaChange }) {
               key={item.id}
               className={`sidebar-item-row ${editingId === item.id ? 'editing' : ''}`}
             >
-              {/* cambios aqui */}
               {editingId === item.id ? (
                 <div className="sidebar-edit-column">
                   <div className="sidebar-edit-name-row">
@@ -467,7 +460,6 @@ export default function Sidebar({ onDespensaChange }) {
                   </div>
                 </>
               )}
-              {/* hasta aqui */}
             </div>
           ))
         )}

@@ -4,7 +4,7 @@ import axiosClient from '../api/axiosClient';
 import { getIngredienteEmoji } from './Sidebar';
 import '../styles/analiticaModal.css';
 
-// Intervalo de refresco: 5 segundos para actualizar métricas en tiempo real
+// Intervalo de refresco: 5 segundos para actualizar metricas en tiempo real
 const REFRESH_MS = 5000;
 const LIMITE = 10;
 

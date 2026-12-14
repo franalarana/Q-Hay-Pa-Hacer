@@ -17,7 +17,7 @@
   --accent-blue: #7DD3FC;
   --accent-blue-dark: #0369A1;
 
-  /* Semáforos */
+  /* Semaforos */
   --green-bg: #DEF7EC;
   --green-text: #03543F;
   --yellow-bg: #FEF08A;
@@ -59,18 +59,14 @@ body {
   min-height: 100vh;
   padding: 24px;
   gap: 24px;
-  /* cambios aqui */
   max-width: 1600px;
   width: 100%;
-  /* hasta aqui */
   margin: 0 auto;
 }
 
 /* Sidebar Despensa */
 .sidebar {
-  /* cambios aqui */
   width: 380px;
-  /* hasta aqui */
   background-color: var(--primary-color);
   border-radius: var(--border-radius-lg);
   padding: 28px 22px;
@@ -109,13 +105,11 @@ body {
 .top-nav {
   display: flex;
   align-items: center;
-  /* cambios aqui */
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
   padding-bottom: 18px;
   margin-bottom: 24px;
-  /* hasta aqui */
   border-bottom: 1px solid var(--border-color);
 }
 

@@ -23,7 +23,7 @@ export default function RecipeCard({ receta, onSelect, isFavorito, onToggleFavor
       e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
     }}
     >
-      {/* Imagen con Badge de estado y Botón de Favorito */}
+      {/* Imagen con Badge de estado y Boton de Favorito */}
       <div className="recipe-card-image-wrapper">
         <img
           src={receta.imagenUrl || 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=600&auto=format&fit=crop&q=60'}
@@ -35,7 +35,7 @@ export default function RecipeCard({ receta, onSelect, isFavorito, onToggleFavor
           className="recipe-card-image"
         />
 
-        {/* Botón Favorito */}
+        {/* Boton Favorito */}
         <button
           onClick={(e) => {
             e.stopPropagation();
@@ -79,7 +79,7 @@ export default function RecipeCard({ receta, onSelect, isFavorito, onToggleFavor
 
         {/* Contenido que se despliega on hover */}
         <div className="recipe-card-hover-content">
-          {/* Badges de ingredientes semáforo rápidos */}
+          {/* Badges de ingredientes semaforo rapidos */}
           <div className="recipe-card-ingredient-badges-row">
             {receta.ingredientes.map(ing => {
               return (
@@ -93,7 +93,7 @@ export default function RecipeCard({ receta, onSelect, isFavorito, onToggleFavor
             })}
           </div>
 
-          {/* Footer con tiempo, porciones y botón ver */}
+          {/* Footer con tiempo, porciones y boton ver */}
           <div className="recipe-card-footer">
             <div className="recipe-card-footer-meta-group">
               <span className="recipe-card-footer-meta-item">

@@ -2,9 +2,7 @@ import { useState } from 'react';
 import { X, Clock, Users, ChefHat, CheckCircle2, AlertTriangle, XCircle, Heart, Utensils, Loader2, Pencil, Trash2 } from 'lucide-react';
 import axiosClient from '../api/axiosClient';
 import SemaforoIcon from './SemaforoIcon';
-// cambios aqui
 import { getIngredienteEmoji } from './Sidebar';
-// hasta aqui
 import '../styles/recipeDetailModal.css';
 
 export default function RecipeDetailModal({ receta, onClose, isFavorito, onToggleFavorito, onCookingDone, esPropia, onEditar, onEliminar }) {
@@ -35,7 +33,7 @@ export default function RecipeDetailModal({ receta, onClose, isFavorito, onToggl
   return (
     <div className="detail-overlay">
       <div className="detail-panel">
-        {/* Imagen y botones de acción superior */}
+        {/* Imagen y botones de accion superior */}
         <div className="detail-image-wrapper">
           <img
             src={receta.imagenUrl || 'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=800&auto=format&fit=crop&q=60'}
@@ -47,7 +45,7 @@ export default function RecipeDetailModal({ receta, onClose, isFavorito, onToggl
             className="detail-image"
           />
 
-          {/* Botón Favorito */}
+          {/* Boton Favorito */}
           <button
             onClick={() => onToggleFavorito && onToggleFavorito(receta.id)}
             title={isFavorito ? 'Quitar de favoritos' : 'Guardar en favoritos'}
@@ -56,7 +54,7 @@ export default function RecipeDetailModal({ receta, onClose, isFavorito, onToggl
             <Heart size={22} color={isFavorito ? '#EF4444' : '#666'} fill={isFavorito ? '#EF4444' : 'none'} />
           </button>
 
-          {/* Botón Cerrar */}
+          {/* Boton Cerrar */}
           <button
             onClick={onClose}
             className="detail-round-top-button detail-round-top-button--right"
@@ -111,7 +109,7 @@ export default function RecipeDetailModal({ receta, onClose, isFavorito, onToggl
             </div>
           </div>
 
-          {/* Ingredientes con estado semáforo */}
+          {/* Ingredientes con estado semaforo */}
           <div className="detail-section-block">
             <h3 className="detail-section-title">
               Ingredientes ({receta.ingredientesVerdes}/{receta.totalIngredientes} listos)
@@ -130,11 +128,9 @@ export default function RecipeDetailModal({ receta, onClose, isFavorito, onToggl
                       {isVerde && <CheckCircle2 size={18} color="#16A34A" />}
                       {isAmarillo && <AlertTriangle size={18} color="#CA8A04" />}
                       {!isVerde && !isAmarillo && <XCircle size={18} color="#DC2626" />}
-                      {/* cambios aqui */}
                       <span className="detail-ingrediente-name">
                         {getIngredienteEmoji(ing.nombreIngrediente)} {ing.nombreIngrediente}
                       </span>
-                      {/* hasta aqui */}
                     </div>
 
                     <div className="detail-ingrediente-right-block">
@@ -151,7 +147,7 @@ export default function RecipeDetailModal({ receta, onClose, isFavorito, onToggl
             </div>
           </div>
 
-          {/* Instrucciones de preparación */}
+          {/* Instrucciones de preparacion */}
           <div className="detail-section-block">
             <h3 className="detail-section-title">
               Instrucciones de preparación
@@ -161,7 +157,7 @@ export default function RecipeDetailModal({ receta, onClose, isFavorito, onToggl
             </div>
           </div>
 
-          {/* Sección ¡Cociné esta receta! */}
+          {/* Seccion ¡Cocine esta receta! */}
           <div className="detail-cook-section">
             <div className="detail-cook-header-row">
               <div>

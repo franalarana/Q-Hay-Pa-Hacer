@@ -50,7 +50,6 @@ export default function Dashboard() {
     }
   };
 
-  // Alternar favorito (toggle)
   const handleToggleFavorito = async (recetaId) => {
     try {
       await axiosClient.post(`/favoritos/${recetaId}`);
@@ -78,7 +77,7 @@ export default function Dashboard() {
     }
   };
 
-  // Cargar recetas según pestaña activa
+  // Cargar recetas segun pestaña activa
   const cargarRecetas = async () => {
     try {
       setLoadingRecetas(true);
@@ -98,11 +97,9 @@ export default function Dashboard() {
   };
 
   useEffect(() => {
-    // 1. Probar salud pública del backend
+    // 1. Probar salud publica del backend
     axiosClient.get('/public/health')
-      // cambios aqui
       .then(res => setBackendStatus(res.data?.status === 'ok' ? 'Conectado (OK)' : (typeof res.data === 'string' ? res.data : JSON.stringify(res.data))))
-      // hasta aqui
       .catch(err => setBackendStatus('Error de conexión: ' + (err.response?.data || err.message)));
 
     // 2. Probar endpoint protegido /me
@@ -119,7 +116,7 @@ export default function Dashboard() {
     cargarRecetas();
   }, [activeTab]);
 
-  // Filtrado de recetas por estado y por texto de búsqueda
+  // Filtrado de recetas por estado y por texto de busqueda
   const recetasFiltradas = recetas.filter(r => {
     const coincideEstado = (filtroEstado === 'TODAS') || (r.estadoGeneral === filtroEstado);
     const coincideTexto = r.titulo.toLowerCase().includes(searchReceta.toLowerCase()) ||
@@ -142,9 +139,8 @@ export default function Dashboard() {
 
       <main className="main-content dash-main-content">
 
-        {/* Barra superior de navegación */}
+        {/* Barra superior de navegacion */}
         <header className="top-nav">
-          {/* cambios aqui */}
           <div className="dash-nav-tabs-group">
             <button
               onClick={() => setActiveTab('EXPLORAR')}
@@ -210,7 +206,6 @@ export default function Dashboard() {
               <LogOut size={16} /> Salir
             </button>
           </div>
-          {/* hasta aqui */}
         </header>
 
         <div>
@@ -246,7 +241,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Filtros por estado semáforo */}
+          {/* Filtros por estado semaforo */}
           <div className="dash-filters-row">
             <button
               onClick={() => setFiltroEstado('TODAS')}
@@ -306,7 +301,7 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* Panel de estado de conexión con backend */}
+          {/* Panel de estado de conexion con backend */}
           <div className="dash-backend-status-bar">
             <span>Backend: {backendStatus}</span>
             <span>Usuario: {account?.username || 'Invitado'}</span>
@@ -355,7 +350,6 @@ export default function Dashboard() {
         />
       )}
 
-      {/* Modal de Analítica en tiempo real (Kafka) */}
       {showAnaliticaModal && (
         <AnaliticaModal
           onClose={() => setShowAnaliticaModal(false)}

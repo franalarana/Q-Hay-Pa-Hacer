@@ -1,9 +1,7 @@
 import { useState, useEffect } from 'react';
 import { X, Plus, Trash2, Loader2, Sparkles, AlertCircle } from 'lucide-react';
 import axiosClient from '../api/axiosClient';
-// cambios aqui
 import { getIngredienteEmoji } from './Sidebar';
-// hasta aqui
 import '../styles/createRecipeModal.css';
 
 const UNIDADES_DISPONIBLES = [
@@ -250,11 +248,9 @@ export default function CreateRecipeModal({ onClose, onRecipeCreated, recetaEdit
                     className="create-ingrediente-select"
                   >
                     <option value="">Selecciona ingrediente...</option>
-                    {/* cambios aqui */}
                     {catalogo.map(c => (
                       <option key={c.id} value={c.id}>{getIngredienteEmoji(c.nombre)} {c.nombre}</option>
                     ))}
-                    {/* hasta aqui */}
                   </select>
 
                   <input

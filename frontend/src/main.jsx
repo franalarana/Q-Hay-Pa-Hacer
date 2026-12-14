@@ -7,7 +7,7 @@ import './index.css';
 
 // Initialize MSAL before rendering
 msalInstance.initialize().then(() => {
-    // Si no hay cuenta activa pero existen cuentas en caché, seleccionar la primera
+    // Si no hay cuenta activa pero existen cuentas en cache, seleccionar la primera
     const accounts = msalInstance.getAllAccounts();
     if (accounts.length > 0 && !msalInstance.getActiveAccount()) {
         msalInstance.setActiveAccount(accounts[0]);

@@ -118,7 +118,7 @@ export default function Landing() {
                 </div>
             </section>
 
-            {/* Demostración del Semáforo Inteligente */}
+            {/* Demostracion del Semaforo Inteligente */}
             <section className="landing-semaforo-section">
 
                 <div className="landing-semaforo-card-outer">

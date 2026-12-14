@@ -8,7 +8,7 @@ const axiosClient = axios.create({
     }
 });
 
-// Interceptor para peticiones HTTP: adjuntar token JWT de Azure AD automáticamente
+// Interceptor para peticiones HTTP: adjuntar token JWT de Azure AD automaticamente
 axiosClient.interceptors.request.use(
     async (config) => {
         let account = msalInstance.getActiveAccount();
@@ -20,10 +20,8 @@ axiosClient.interceptors.request.use(
             }
         }
 
-        // cambios aqui
         const isPublicEndpoint = config.url && (config.url.includes('/public/') || config.url.includes('/public'));
         if (account && !isPublicEndpoint) {
-        // hasta aqui
             try {
                 const response = await msalInstance.acquireTokenSilent({
                     ...loginRequest,
@@ -35,7 +33,7 @@ axiosClient.interceptors.request.use(
                 }
             } catch (error) {
                 console.warn('No se pudo obtener el token silenciosamente:', error);
-                // Si la interacción es requerida, el flujo de UI puede manejar la reautenticación
+                // Si la interaccion es requerida, el flujo de UI puede manejar la reautenticacion
             }
         }
         return config;

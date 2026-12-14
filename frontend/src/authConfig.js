@@ -36,10 +36,10 @@ export const loginRequest = {
     scopes: ["api://36bb5da3-29f4-4386-988b-244a844b285c/access_as_user"]
 };
 
-// Instancia única compartida de MSAL para la aplicación y axios
+// Instancia unica compartida de MSAL para la aplicacion y axios
 export const msalInstance = new PublicClientApplication(msalConfig);
 
-// Registrar callback para fijar automáticamente la cuenta activa tras el login
+// Registrar callback para fijar automaticamente la cuenta activa tras el login
 msalInstance.addEventCallback((event) => {
     if (event.eventType === EventType.LOGIN_SUCCESS && event.payload?.account) {
         msalInstance.setActiveAccount(event.payload.account);
