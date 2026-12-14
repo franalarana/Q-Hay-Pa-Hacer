@@ -21,5 +21,5 @@ public class ComparacionIngredienteDTO {
     private UnidadMedida unidadDisponible;
     private EstadoIngrediente estado; // VERDE, AMARILLO, ROJO
     private Boolean opcional;
-    private String mensajeEstado; // Ej: "Suficiente", "Tienes 1 ud (falta 1 ud)", "No lo tienes"
+    private String mensajeEstado;
 }

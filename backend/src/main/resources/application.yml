@@ -21,7 +21,6 @@ spring:
         jwt:
           issuer-uri: https://login.microsoftonline.com/${AZURE_TENANT_ID:1abed6ed-c70a-4381-b9fe-0a67d2f0745e}/v2.0
 
-  # Conexión al broker RabbitMQ (soporta cluster o nodo individual)
   rabbitmq:
     addresses: ${RABBITMQ_ADDRESSES:}
     host: ${RABBITMQ_HOST:localhost}
@@ -30,14 +29,12 @@ spring:
     password: ${RABBITMQ_PASSWORD:quehaypahacer}
     listener:
       simple:
-        # ACK explícito: cada consumidor confirma con channel.basicAck / basicNack
+        # ACK explicito: cada consumidor confirma con channel.basicAck / basicNack
         acknowledge-mode: manual
         # Un mensaje rechazado NO se reencola: viaja al Dead Letter Exchange
         default-requeue-rejected: false
         prefetch: 10
 
-  # Conexión a Apache Kafka. El resto de la config del cliente (serializers, acks,
-  # deserializers, grupos) vive SOLO en config/kafka/KafkaConfig.java
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
 
@@ -47,7 +44,6 @@ app:
     client-id: ${AZURE_CLIENT_ID:36bb5da3-29f4-4386-988b-244a844b285c}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
-  # Nombres centralizados de la mensajería (se inyectan con RabbitMQProperties).
   # Ninguna clase Java debe escribir estos nombres "a mano".
   rabbitmq:
     exchanges:
@@ -68,24 +64,21 @@ app:
       notificaciones-dlq: recetas.despensa.dlq
       favoritos-dlq: recetas.favorito.dlq
 
-  # Configuración centralizada de Kafka (Streaming y Analítica - Indicador Evaluación 5)
   kafka:
     topics:
       ingredientes-despensa: analitica.despensa.ingredientes
       ingredientes-cocina: analitica.cocina.ingredientes
-    # 3 brokers: cada partición se copia en los 3 y se exige que 2 confirmen (acks=all)
     replication-factor: 3
     min-insync-replicas: 2
-    # Configuración ajustada a cada flujo de datos
+    # Configuracion ajustada a cada flujo de datos
     despensa:
-      partitions: 3             # alto volumen: cada alta/edición/baja de despensa
-      retention-ms: 604800000   # 7 días: dato de corto plazo
+      partitions: 3             # alto volumen: cada alta/edicion/baja de despensa
+      retention-ms: 604800000   # 7 dias: dato de corto plazo
       cleanup-policy: delete    # flujo de eventos, no estado por clave
     cocina:
       partitions: 2             # menor volumen: solo al cocinar
-      retention-ms: 2592000000  # 30 días: histórico para rankings
+      retention-ms: 2592000000  # 30 dias: historico para rankings
       cleanup-policy: delete
-    # Hilos consumidores por listener (balanceo dentro de cada consumer group)
     consumer-concurrency: 2
     consumer-groups:
       analitica: quehaypahacer-analitica-group

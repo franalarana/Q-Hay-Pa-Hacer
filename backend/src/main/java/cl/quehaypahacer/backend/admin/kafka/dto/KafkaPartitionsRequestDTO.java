@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 /**
- * DTO para aumentar el número total de particiones de un tópico.
+ * DTO para aumentar el numero total de particiones de un topico.
  * Kafka solo permite AUMENTAR particiones, nunca disminuirlas.
  */
 public record KafkaPartitionsRequestDTO(

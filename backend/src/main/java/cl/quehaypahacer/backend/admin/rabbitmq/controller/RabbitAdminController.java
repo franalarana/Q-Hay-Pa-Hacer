@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
-/** Administración en caliente de colas, exchanges y bindings. Solo delega en el servicio. */
+/** Administracion en caliente de colas, exchanges y bindings. Solo delega en el servicio. */
 @Validated
 @RestController
 @RequestMapping("/api/admin/rabbitmq")

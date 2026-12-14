@@ -24,7 +24,7 @@ class IngredienteAnaliticaServiceTest {
         service.registrarIngredienteDespensa("Cebolla");
         service.registrarIngredienteDespensa("Tomate");
         service.registrarIngredienteDespensa("Arroz");
-        service.registrarIngredienteDespensa("tomate"); // prueba normalización case-insensitive
+        service.registrarIngredienteDespensa("tomate"); // prueba normalizacion case-insensitive
 
         List<IngredienteRankingDTO> top = service.obtenerTopIngredientesDespensa(5);
 

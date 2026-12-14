@@ -3,7 +3,7 @@ package cl.quehaypahacer.backend.dto.analitica;
 import java.util.List;
 
 /**
- * Resumen consolidado del procesamiento de analítica y streaming en tiempo real.
+ * Resumen consolidado del procesamiento de analitica y streaming en tiempo real.
  */
 public record ResumenAnaliticaDTO(
         long totalEventosProcesados,

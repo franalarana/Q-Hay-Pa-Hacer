@@ -12,11 +12,11 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * Adaptador RabbitMQ para publicación de notificaciones de despensa.
+ * Adaptador RabbitMQ para publicacion de notificaciones de despensa.
  * <p>
  * Publica en el exchange principal usando la routing key de notificaciones.
- * Se asegura de enviar el mensaje únicamente tras el commit exitoso de la transacción.
- * Si RabbitMQ está caído, registra el error y permite continuar el flujo HTTP normal.
+ * Se asegura de enviar el mensaje unicamente tras el commit exitoso de la transaccion.
+ * Si RabbitMQ esta caido, registra el error y permite continuar el flujo HTTP normal.
  */
 @Slf4j
 @Component

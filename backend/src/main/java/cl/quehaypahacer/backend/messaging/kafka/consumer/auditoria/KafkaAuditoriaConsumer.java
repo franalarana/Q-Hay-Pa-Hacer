@@ -10,11 +10,6 @@ import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Component;
 
-/**
- * Segundo grupo de consumidores ('quehaypahacer-auditoria-group') para telemetría y auditoría (Indicador 7).
- * Demuestra que múltiples consumer groups procesan los mismos flujos de datos de forma independiente
- * sin interferir en los offsets ni en el ritmo de consumo del grupo analítico.
- */
 @Component
 public class KafkaAuditoriaConsumer {
 

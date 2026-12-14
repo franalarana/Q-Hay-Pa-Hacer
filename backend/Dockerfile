@@ -7,7 +7,7 @@ COPY .mvn/ .mvn
 COPY mvnw pom.xml ./
 RUN chmod +x mvnw && ./mvnw dependency:go-offline -B
 
-# Copiar código fuente y compilar artefacto JAR
+# Copiar codigo fuente y compilar artefacto JAR
 COPY src ./src
 RUN ./mvnw clean package -DskipTests -B
 
@@ -19,7 +19,7 @@ WORKDIR /app
 RUN addgroup -S spring && adduser -S spring -G spring
 USER spring:spring
 
-# Copiar el JAR generado desde la etapa de compilación
+# Copiar el JAR generado desde la etapa de compilacion
 COPY --from=builder /app/target/*.jar app.jar
 
 # Variables de entorno por defecto

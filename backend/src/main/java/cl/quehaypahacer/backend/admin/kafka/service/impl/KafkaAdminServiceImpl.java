@@ -44,7 +44,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Implementación de administración en caliente de Kafka mediante AdminClient nativo.
+ * Implementacion de administracion en caliente de Kafka mediante AdminClient nativo.
  */
 @Service
 @RequiredArgsConstructor
@@ -61,7 +61,7 @@ public class KafkaAdminServiceImpl implements KafkaAdminService {
             Set<String> topicNames = adminClient.listTopics().names().get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
             List<KafkaTopicInfoDTO> resultado = new ArrayList<>();
             for (String name : topicNames) {
-                // Omitir tópicos internos si los hubiera
+                // Omitir topicos internos si los hubiera
                 if (!name.startsWith("_")) {
                     resultado.add(obtenerTopicInfo(name));
                 }
@@ -153,7 +153,7 @@ public class KafkaAdminServiceImpl implements KafkaAdminService {
             throw new IllegalArgumentException("Debe indicar al menos una configuración a modificar");
         }
 
-        obtenerTopicInfo(name); // lanza 404 si el tópico no existe
+        obtenerTopicInfo(name); // lanza 404 si el topico no existe
 
         ConfigResource recurso = new ConfigResource(ConfigResource.Type.TOPIC, name);
         try {
@@ -197,7 +197,7 @@ public class KafkaAdminServiceImpl implements KafkaAdminService {
                 throw new KafkaConsumerGroupNotFoundException("El consumer group '" + groupId + "' no existe");
             }
 
-            // Qué consumidor tiene asignada cada partición
+            // Que consumidor tiene asignada cada particion
             Map<TopicPartition, String> duenoPorParticion = new HashMap<>();
             for (MemberDescription miembro : grupo.members()) {
                 for (TopicPartition tp : miembro.assignment().topicPartitions()) {
@@ -205,11 +205,9 @@ public class KafkaAdminServiceImpl implements KafkaAdminService {
                 }
             }
 
-            // Offset confirmado (commit) del grupo por partición
             Map<TopicPartition, OffsetAndMetadata> confirmados = adminClient.listConsumerGroupOffsets(groupId)
                     .partitionsToOffsetAndMetadata().get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
 
-            // Último offset escrito (fin del log) por partición
             Map<TopicPartition, OffsetSpec> consulta = new HashMap<>();
             confirmados.keySet().forEach(tp -> consulta.put(tp, OffsetSpec.latest()));
             Map<TopicPartition, ListOffsetsResult.ListOffsetsResultInfo> finales = consulta.isEmpty()
@@ -258,7 +256,7 @@ public class KafkaAdminServiceImpl implements KafkaAdminService {
             int partitions = desc.partitions().size();
             int replicas = desc.partitions().isEmpty() ? 1 : desc.partitions().get(0).replicas().size();
 
-            // Configuraciones de retención / cleanup
+            // Configuraciones de retencion / cleanup
             ConfigResource resource = new ConfigResource(ConfigResource.Type.TOPIC, name);
             Map<ConfigResource, Config> configsMap = adminClient.describeConfigs(Collections.singletonList(resource))
                     .all().get(TIMEOUT_SECONDS, TimeUnit.SECONDS);

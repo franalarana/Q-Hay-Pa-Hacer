@@ -12,11 +12,6 @@ import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Component;
 
-/**
- * Consumidor Kafka principal para agregación analítica (Indicadores 2, 5 y 7).
- * Pertenece al Consumer Group 'quehaypahacer-analitica-group'.
- * Consume desde los dos tópicos requeridos y delega la agregación a la capa de servicio.
- */
 @Component
 @RequiredArgsConstructor
 public class IngredienteAnaliticaConsumer {

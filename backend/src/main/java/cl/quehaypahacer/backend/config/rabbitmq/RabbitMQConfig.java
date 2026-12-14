@@ -15,22 +15,6 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * Infraestructura AMQP declarada como beans de Spring (Indicador 2).
- * <p>
- * Topología:
- * <pre>
- *  recetas.exchange (topic)
- *     ├── recetas.ticket.generar     ──► recetas.tickets.queue
- *     └── recetas.despensa.notificar ──► recetas.notificaciones.queue
- *
- *  recetas.dlx.exchange (direct)  [recibe lo rechazado con basicNack]
- *     ├── recetas.ticket.dlq         ──► recetas.tickets.dlq
- *     └── recetas.despensa.dlq       ──► recetas.notificaciones.dlq
- * </pre>
- * Esta clase solo contiene configuración: no hay lógica de negocio aquí
- * (Indicador 3). Los nombres vienen de {@link RabbitMQProperties}.
- */
 @Configuration
 @EnableConfigurationProperties(RabbitMQProperties.class)
 public class RabbitMQConfig {
@@ -57,10 +41,6 @@ public class RabbitMQConfig {
     public DirectExchange deadLetterExchange() {
         return new DirectExchange(props.exchanges().deadLetter(), true, false);
     }
-
-    // ------------------------------------------------------------------
-    // Colas de trabajo (con argumentos x-dead-letter-*)
-    // ------------------------------------------------------------------
 
     @Bean
     public Queue ticketsQueue() {
@@ -152,19 +132,14 @@ public class RabbitMQConfig {
     }
 
     // ------------------------------------------------------------------
-    // Serialización, plantilla de envío y administrador
+    // Serializacion, plantilla de envio y administrador
     // ------------------------------------------------------------------
 
-    /**
-     * Convierte los eventos a JSON (Jackson 3, Spring AMQP 4).
-     * Solo se aceptan clases del paquete de eventos al deserializar.
-     */
     @Bean
     public MessageConverter jsonMessageConverter() {
         return new JacksonJsonMessageConverter(EVENTS_PACKAGE);
     }
 
-    /** RabbitTemplate que usarán los publicadores (Parte 2). */
     @Bean
     public RabbitTemplate rabbitTemplate(ConnectionFactory connectionFactory,
                                          MessageConverter jsonMessageConverter) {
@@ -173,11 +148,6 @@ public class RabbitMQConfig {
         return template;
     }
 
-    /**
-     * RabbitAdmin (implementación de AmqpAdmin). Declara automáticamente en el
-     * broker todas las colas/exchanges/bindings de arriba al conectarse, y será
-     * usado por RabbitAdminService (Parte 4) para crear/eliminar en caliente.
-     */
     @Bean
     public RabbitAdmin rabbitAdmin(ConnectionFactory connectionFactory) {
         return new RabbitAdmin(connectionFactory);

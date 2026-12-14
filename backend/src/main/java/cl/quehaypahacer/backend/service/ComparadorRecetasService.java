@@ -131,7 +131,7 @@ public class ComparadorRecetasService {
             receta.setImagenUrl(req.getImagenUrl());
         }
 
-        // Reemplaza los ingredientes en la misma colección para que el orphanRemoval borre los anteriores
+        // Reemplaza los ingredientes en la misma coleccion para que el orphanRemoval borre los anteriores
         receta.getIngredientes().clear();
         for (cl.quehaypahacer.backend.dto.IngredienteRecetaRequest irr : req.getIngredientes()) {
             cl.quehaypahacer.backend.model.Ingrediente ing = ingredienteRepository.findById(irr.getIngredienteId())
@@ -157,12 +157,6 @@ public class ComparadorRecetasService {
         recetaRepository.delete(receta);
     }
 
-    /**
-     * Un usuario con App Role "Admin" en Azure Entra ID puede editar/eliminar
-     * cualquier receta (propia, de otro usuario, o del catálogo base). Un
-     * usuario normal ("Usuario") solo puede editar/eliminar las suyas propias
-     * — permite demostrar 403 (Usuario sobre receta ajena) vs 200 (Admin).
-     */
     private Receta obtenerRecetaEditableOrThrow(Long recetaId, Usuario usuario, Jwt jwt) {
         Receta receta = recetaRepository.findById(recetaId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Receta no encontrada con id: " + recetaId));
@@ -195,7 +189,6 @@ public class ComparadorRecetasService {
         return compararRecetaConDespensa(receta, despensaMap);
     }
 
-
     private RecetaComparadaDTO compararRecetaConDespensa(Receta receta, Map<Long, IngredienteUsuario> despensaMap) {
         List<ComparacionIngredienteDTO> comparaciones = new ArrayList<>();
         int verdes = 0;
@@ -214,7 +207,6 @@ public class ComparadorRecetasService {
             Double disp = (itemDespensa != null) ? itemDespensa.getCantidad() : 0.0;
             UnidadMedida uDisp = (itemDespensa != null) ? itemDespensa.getUnidad() : uReq;
 
-            // Normalización básica de unidades (ej: kg <-> g, L <-> ml)
             Double dispNormalizado = normalizarCantidad(disp, uDisp, uReq);
 
             EstadoIngrediente estado;
@@ -259,7 +251,7 @@ public class ComparadorRecetasService {
             estadoGeneral = EstadoReceta.ROJO;
         }
 
-        // Cálculo de coincidencia porcentual
+        // Calculo de coincidencia porcentual
         double score = 0.0;
         if (totalIngredientes > 0) {
             score = ((verdes * 1.0) + (amarillos * 0.5)) / totalIngredientes * 100.0;
@@ -290,7 +282,6 @@ public class ComparadorRecetasService {
             return cantidad;
         }
         
-        // Paso 1: Convertir la cantidad de 'origen' a una unidad base (Gramos / Mililitros)
         double cantidadEnBase = aUnidadBase(cantidad, origen);
 
         // Paso 2: Convertir de la unidad base a la unidad 'destino'
@@ -311,7 +302,7 @@ public class ComparadorRecetasService {
             case PIZCA:
                 return cantidad * 1.0;
             case UNIDAD:
-                return cantidad * 100.0; // Estimación promedio para ingredientes genéricos (ej. 1 huevo, 1 cebolla pequeña)
+                return cantidad * 100.0;
             case GRAMOS:
             case MILILITROS:
             default:

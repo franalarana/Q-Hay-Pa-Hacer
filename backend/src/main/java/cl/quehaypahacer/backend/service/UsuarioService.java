@@ -18,11 +18,6 @@ public class UsuarioService {
         return usuarioRepository.findAll();
     }
 
-    /**
-     * Provisioning "just in time": la primera vez que un usuario autenticado
-     * por Azure AD llega al backend, se crea su fila local (despensa,
-     * favoritos e historial se asocian a este id, no a una password propia).
-     */
     public Usuario obtenerOCrear(Jwt jwt) {
         String oid = jwt.getClaimAsString("oid");
         if (oid == null) {

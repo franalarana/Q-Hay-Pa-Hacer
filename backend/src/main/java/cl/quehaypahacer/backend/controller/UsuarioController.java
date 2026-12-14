@@ -18,12 +18,6 @@ public class UsuarioController {
 
     private final UsuarioService usuarioService;
 
-    /**
-     * Endpoint de verificación: si el JWT de Azure AD es válido, devuelve
-     * el usuario local (creándolo si es la primera vez que inicia sesión)
-     * junto con "esAdmin", para que el frontend sepa si debe habilitar
-     * acciones de administrador (editar/eliminar cualquier receta).
-     */
     @GetMapping("/api/me")
     public UsuarioResponse me(JwtAuthenticationToken auth) {
         Jwt jwt = auth.getToken();
@@ -33,11 +27,6 @@ public class UsuarioController {
         return UsuarioResponse.fromEntity(usuario, esAdmin);
     }
 
-    /**
-     * Endpoint exclusivo para el rol Admin (App Role de Entra ID): lista
-     * todos los usuarios registrados. Un token válido con rol Usuario
-     * recibe 403 acá, sin depender de ownership.
-     */
     @GetMapping("/api/usuarios")
     @PreAuthorize("hasRole('Admin')")
     public List<UsuarioResponse> listarTodos() {

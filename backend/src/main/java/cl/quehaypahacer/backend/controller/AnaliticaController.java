@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Controlador REST para consultar analítica y métricas generadas en tiempo real mediante Apache Kafka y base de datos.
+ * Controlador REST para consultar analitica y metricas generadas en tiempo real mediante Apache Kafka y base de datos.
  */
 @RestController
 @RequestMapping("/api/analitica")

@@ -15,7 +15,7 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Limitado al módulo admin para no alterar las respuestas de los demás endpoints. */
+/** Limitado al modulo admin para no alterar las respuestas de los demas endpoints. */
 @Slf4j
 @RestControllerAdvice(basePackages = "cl.quehaypahacer.backend.admin.rabbitmq")
 public class RabbitAdminExceptionHandler {
@@ -38,7 +38,7 @@ public class RabbitAdminExceptionHandler {
         return ResponseEntity.badRequest().body(Map.of("error", "Validación fallida", "detalle", detalle));
     }
 
-    /** @Validated a nivel de clase valida los @PathVariable vía AOP y lanza esta excepción. */
+    /** @Validated a nivel de clase valida los @PathVariable via AOP y lanza esta excepcion. */
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<Map<String, Object>> handleConstraint(ConstraintViolationException ex) {
         String detalle = ex.getConstraintViolations().stream()
@@ -63,7 +63,6 @@ public class RabbitAdminExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", ex.getMessage()));
     }
 
-    /** El broker respondió pero rechazó la operación (p. ej. cola ya existe con otros argumentos). */
     @ExceptionHandler(AmqpIOException.class)
     public ResponseEntity<Map<String, Object>> handleRejected(AmqpIOException ex) {
         log.warn("[ADMIN] Operación rechazada por el broker: {}", ex.getMessage());

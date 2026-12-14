@@ -54,7 +54,6 @@ class KafkaAdminServiceImplTest {
         verify(adminClient).deleteTopics(anyCollection());
     }
 
-    /** Simula que el tópico existe con N particiones (lo usa obtenerTopicInfo). */
     private void topicoExiste(String name, int particiones) {
         List<TopicPartitionInfo> parts = new ArrayList<>();
         Node nodo = new Node(1, "localhost", 9092);

@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 
 /**
- * DTO para modificar en caliente la configuración de un tópico existente.
+ * DTO para modificar en caliente la configuracion de un topico existente.
  * Ambos campos son opcionales, pero debe venir al menos uno.
  */
 public record KafkaTopicConfigUpdateDTO(

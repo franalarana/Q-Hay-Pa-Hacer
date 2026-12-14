@@ -11,11 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-/**
- * Inicializa las estadísticas en memoria de IngredienteAnaliticaService con los datos
- * históricos existentes en la base de datos (despensa e historial de cocina), asegurando
- * métricas en tiempo real inmediatas incluso si Kafka o el broker se reinician.
- */
 @Component
 @RequiredArgsConstructor
 @Slf4j

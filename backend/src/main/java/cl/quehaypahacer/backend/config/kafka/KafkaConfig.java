@@ -36,14 +36,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Configuración de infraestructura para Apache Kafka (Streaming y Analítica).
- * <p>
- * Declara como beans:
- * - Los 2 tópicos de negocio, cada uno con parámetros ajustados a su flujo, y sus DLT.
- * - El cliente AdminClient para operaciones administrativas en caliente.
- * - El contenedor de listeners con concurrencia, reintentos, DLT y logging contextual.
- */
 @Configuration
 @EnableKafka
 @EnableConfigurationProperties(KafkaProperties.class)
@@ -51,10 +43,10 @@ public class KafkaConfig {
 
     private static final Logger log = LoggerFactory.getLogger(KafkaConfig.class);
 
-    /** Sufijo por defecto que usa DeadLetterPublishingRecoverer para el tópico de mensajes fallidos. */
+    /** Sufijo por defecto que usa DeadLetterPublishingRecoverer para el topico de mensajes fallidos. */
     public static final String DLT_SUFFIX = ".DLT";
 
-    /** Los mensajes fallidos se guardan 30 días para poder investigarlos. */
+    /** Los mensajes fallidos se guardan 30 dias para poder investigarlos. */
     private static final long DLT_RETENTION_MS = 2_592_000_000L;
 
     private final KafkaProperties props;
@@ -63,25 +55,16 @@ public class KafkaConfig {
         this.props = props;
     }
 
-    /**
-     * Tópico 1: ingredientes registrados en despensa.
-     * Flujo de alto volumen (cada alta/edición/baja) y valor de corto plazo → más particiones, retención corta.
-     */
     @Bean
     public NewTopic topicIngredientesDespensa() {
         return construirTopico(props.topics().ingredientesDespensa(), props.despensa());
     }
 
-    /**
-     * Tópico 2: ingredientes consumidos al cocinar.
-     * Flujo de menor volumen pero histórico (alimenta rankings) → retención larga.
-     */
     @Bean
     public NewTopic topicIngredientesCocina() {
         return construirTopico(props.topics().ingredientesCocina(), props.cocina());
     }
 
-    /** DLT de despensa: mismas particiones que el original (el recoverer conserva el número de partición). */
     @Bean
     public NewTopic topicIngredientesDespensaDlt() {
         return construirDlt(props.topics().ingredientesDespensa(), props.despensa());
@@ -112,7 +95,7 @@ public class KafkaConfig {
     }
 
     /**
-     * Bean de KafkaAdmin para declarar automáticamente los NewTopic al iniciar.
+     * Bean de KafkaAdmin para declarar automaticamente los NewTopic al iniciar.
      */
     @Bean
     public KafkaAdmin kafkaAdmin(@Value("${spring.kafka.bootstrap-servers:localhost:9092}") String bootstrapServers) {
@@ -124,7 +107,7 @@ public class KafkaConfig {
     }
 
     /**
-     * Bean de AdminClient para gestión programática de tópicos y consumer groups.
+     * Bean de AdminClient para gestion programatica de topicos y consumer groups.
      */
     @Bean
     public AdminClient kafkaAdminClient(@Value("${spring.kafka.bootstrap-servers:localhost:9092}") String bootstrapServers) {
@@ -134,9 +117,6 @@ public class KafkaConfig {
         return AdminClient.create(configs);
     }
 
-    /**
-     * Factory de productores para serialización JSON (Jackson 3 / Spring Kafka 4).
-     */
     @Bean
     public ProducerFactory<String, Object> producerFactory(
             @Value("${spring.kafka.bootstrap-servers:localhost:9092}") String bootstrapServers) {
@@ -145,11 +125,9 @@ public class KafkaConfig {
         configs.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
         configs.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JacksonJsonSerializer.class);
         configs.put(JacksonJsonSerializer.ADD_TYPE_INFO_HEADERS, true);
-        // Confiabilidad: espera confirmación de todas las réplicas y evita duplicados en reintentos
+        // Confiabilidad: espera confirmacion de todas las replicas y evita duplicados en reintentos
         configs.put(ProducerConfig.ACKS_CONFIG, "all");
         configs.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true);
-        // Aislamiento ante caída del broker: send() nunca bloquea el hilo más de 3 s
-        // (por defecto son 60 s), así la petición HTTP y los flujos RabbitMQ no quedan colgados
         configs.put(ProducerConfig.MAX_BLOCK_MS_CONFIG, 3000);
         configs.put(ProducerConfig.REQUEST_TIMEOUT_MS_CONFIG, 5000);
         configs.put(ProducerConfig.DELIVERY_TIMEOUT_MS_CONFIG, 10000);
@@ -158,16 +136,13 @@ public class KafkaConfig {
     }
 
     /**
-     * Plantilla tipada KafkaTemplate para publicar eventos a los tópicos.
+     * Plantilla tipada KafkaTemplate para publicar eventos a los topicos.
      */
     @Bean
     public KafkaTemplate<String, Object> kafkaTemplate(ProducerFactory<String, Object> producerFactory) {
         return new KafkaTemplate<>(producerFactory);
     }
 
-    /**
-     * Factory de consumidores para deserialización JSON tipada con manejo de errores (Jackson 3 / Spring Kafka 4).
-     */
     @Bean
     public ConsumerFactory<String, Object> consumerFactory(
             @Value("${spring.kafka.bootstrap-servers:localhost:9092}") String bootstrapServers) {
@@ -178,21 +153,12 @@ public class KafkaConfig {
         configs.put(ErrorHandlingDeserializer.KEY_DESERIALIZER_CLASS, StringDeserializer.class);
         configs.put(ErrorHandlingDeserializer.VALUE_DESERIALIZER_CLASS, JacksonJsonDeserializer.class);
         configs.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
-        // Si el broker no está disponible, reintenta conexión con backoff creciente hasta 10 s
-        // en vez de cada 1 s, evitando saturar el log (y los logs de RabbitMQ) con advertencias
         configs.put(ConsumerConfig.RECONNECT_BACKOFF_MAX_MS_CONFIG, 10000);
-        // Solo se deserializan clases de nuestros paquetes de eventos (sin comodín "*")
         configs.put(JacksonJsonDeserializer.TRUSTED_PACKAGES,
                 "cl.quehaypahacer.backend.messaging.kafka.event,cl.quehaypahacer.backend.messaging.event");
         return new DefaultKafkaConsumerFactory<>(configs);
     }
 
-    /**
-     * Recoverer que envía a "<tópico>.DLT" los mensajes que fallaron tras los reintentos.
-     * - Si el fallo fue de deserialización, el valor original llega como byte[] → plantilla de bytes.
-     * - Cualquier otro valor (evento ya deserializado) → plantilla JSON normal.
-     * Agrega headers con la excepción, tópico, partición y offset originales.
-     */
     @Bean
     public DeadLetterPublishingRecoverer deadLetterPublishingRecoverer(KafkaTemplate<String, Object> kafkaTemplate) {
         Map<String, Object> configBytes = new HashMap<>(kafkaTemplate.getProducerFactory().getConfigurationProperties());
@@ -206,9 +172,6 @@ public class KafkaConfig {
         return new DeadLetterPublishingRecoverer(plantillas);
     }
 
-    /**
-     * Factory de contenedores de consumo: concurrencia, reintentos y DLT (Indicadores 6 y 8).
-     */
     @Bean
     public ConcurrentKafkaListenerContainerFactory<String, Object> kafkaListenerContainerFactory(
             ConsumerFactory<String, Object> consumerFactory,
@@ -225,7 +188,7 @@ public class KafkaConfig {
                     record.topic(), DLT_SUFFIX);
             deadLetterPublishingRecoverer.accept(record, exception);
         }, new FixedBackOff(1000L, 2L));
-        // Un payload inválido no se arregla reintentando: directo a la DLT
+        // Un payload invalido no se arregla reintentando: directo a la DLT
         errorHandler.addNotRetryableExceptions(IllegalArgumentException.class);
 
         factory.setCommonErrorHandler(errorHandler);

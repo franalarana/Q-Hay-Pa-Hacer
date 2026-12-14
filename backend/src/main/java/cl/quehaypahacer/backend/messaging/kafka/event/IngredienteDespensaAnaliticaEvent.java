@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 
 /**
- * Evento analítico transmitido por Kafka cuando un usuario interactúa con su despensa.
+ * Evento analitico transmitido por Kafka cuando un usuario interactua con su despensa.
  * Permite analizar la frecuencia y stock de ingredientes en los hogares en tiempo real.
  */
 public record IngredienteDespensaAnaliticaEvent(

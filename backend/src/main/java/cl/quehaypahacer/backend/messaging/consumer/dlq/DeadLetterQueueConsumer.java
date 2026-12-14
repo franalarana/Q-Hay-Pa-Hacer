@@ -11,17 +11,6 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-/**
- * Consumidor de auditoría para las Dead Letter Queues (DLQ) (Indicador 5).
- * <p>
- * Escucha ambas colas DLQ (tickets y notificaciones) e inspecciona los mensajes
- * que fueron rechazados con {@code basicNack} o fallaron en deserialización.
- * Registra un log de advertencia con la cola consumida, payload y cabeceras {@code x-death},
- * y confirma con {@code basicAck} para desocupar la DLQ.
- * <p>
- * Se puede deshabilitar mediante {@code app.rabbitmq.dlq-auditor-enabled=false}
- * si se desea que los mensajes permanezcan visibles en RabbitMQ durante la evaluación.
- */
 @Slf4j
 @Component
 public class DeadLetterQueueConsumer {

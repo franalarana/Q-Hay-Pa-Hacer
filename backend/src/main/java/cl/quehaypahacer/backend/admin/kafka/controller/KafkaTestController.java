@@ -17,10 +17,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDateTime;
 import java.util.Map;
 
-/**
- * Controlador de pruebas para simular flujos de streaming en Kafka y verificar reintentos y error handling.
- * Requiere rol Admin (Azure AD).
- */
 @RestController
 @RequestMapping("/api/admin/kafka/test")
 @PreAuthorize("hasRole('Admin')")
@@ -81,7 +77,7 @@ public class KafkaTestController {
 
     @PostMapping("/evento-invalido")
     public ResponseEntity<Map<String, String>> testEventoInvalido() {
-        // Enviar un mensaje con payload vacío o corrupto directamente al tópico para verificar DefaultErrorHandler
+        // Enviar un mensaje con payload vacio o corrupto directamente al topico para verificar DefaultErrorHandler
         kafkaTemplate.send(props.topics().ingredientesDespensa(), "test-error", "{\"ingredienteId\": null, \"nombreIngrediente\": \"\"}");
         return ResponseEntity.ok(Map.of(
                 "mensaje", "Payload corrupto/inválido enviado para verificar DefaultErrorHandler y logging contextual",

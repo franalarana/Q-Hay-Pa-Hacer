@@ -11,15 +11,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-/**
- * Adaptador RabbitMQ para publicación de eventos de tickets de cocinado.
- * <p>
- * Publica en el exchange principal usando la routing key configurada.
- * Se asegura de enviar el mensaje únicamente después de que la transacción
- * de base de datos haya realizado commit (evitando mensajes huérfanos).
- * Si RabbitMQ está caído o inaccesible, captura la excepción y registra
- * un error sin interrumpir el flujo del usuario.
- */
 @Slf4j
 @Component
 @RequiredArgsConstructor

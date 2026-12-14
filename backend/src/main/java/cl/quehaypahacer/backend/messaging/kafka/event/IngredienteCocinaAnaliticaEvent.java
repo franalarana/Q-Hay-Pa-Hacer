@@ -7,8 +7,8 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 
 /**
- * Evento analítico transmitido por Kafka cuando se cocina una receta y se consumen ingredientes.
- * Permite calcular qué ingredientes son los más cocinados/usados por la comunidad en tiempo real.
+ * Evento analitico transmitido por Kafka cuando se cocina una receta y se consumen ingredientes.
+ * Permite calcular que ingredientes son los mas cocinados/usados por la comunidad en tiempo real.
  */
 public record IngredienteCocinaAnaliticaEvent(
         @NotNull Long recetaId,

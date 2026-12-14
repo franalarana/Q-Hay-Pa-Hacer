@@ -18,13 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDateTime;
 import java.util.Map;
 
-/**
- * Controlador de prueba para verificar publicación de eventos y comportamiento
- * de Dead Letter Queue (DLQ) en RabbitMQ.
- * <p>
- * Requiere rol Admin (Azure AD). Solo delega en las interfaces publisher,
- * sin interactuar directamente con RabbitTemplate.
- */
 @RestController
 @RequestMapping("/api/admin/rabbitmq/test")
 @PreAuthorize("hasRole('Admin')")
@@ -36,10 +29,6 @@ public class RabbitTestController {
     private final FavoritoEventPublisher favoritoEventPublisher;
     private final RabbitMQProperties props;
 
-    /**
-     * Publica un TicketCocinaEvent válido (recetaId = 1) para verificar
-     * procesamiento exitoso y confirmación (ACK) por parte del consumidor.
-     */
     @PostMapping("/ticket-valido")
     public ResponseEntity<Map<String, String>> publicarTicketValido() {
         TicketCocinaEvent event = new TicketCocinaEvent(
@@ -58,10 +47,6 @@ public class RabbitTestController {
         ));
     }
 
-    /**
-     * Publica un TicketCocinaEvent inválido (recetaId = -1) para forzar
-     * un rechazo (NACK) con requeue=false en el consumidor y enviarlo a la DLQ.
-     */
     @PostMapping("/ticket-invalido")
     public ResponseEntity<Map<String, String>> publicarTicketInvalido() {
         TicketCocinaEvent event = new TicketCocinaEvent(
@@ -80,10 +65,6 @@ public class RabbitTestController {
         ));
     }
 
-    /**
-     * Publica un NotificacionDespensaEvent inválido (accion = null) para forzar
-     * el rechazo y direccionamiento a recetas.notificaciones.dlq.
-     */
     @PostMapping("/notificacion-invalida")
     public ResponseEntity<Map<String, String>> publicarNotificacionInvalida() {
         NotificacionDespensaEvent event = new NotificacionDespensaEvent(
@@ -103,10 +84,6 @@ public class RabbitTestController {
         ));
     }
 
-    /**
-     * Publica un FavoritoEvent inválido (recetaId = -1) para forzar
-     * el rechazo y direccionamiento a la 3ra DLQ: recetas.favoritos.dlq.
-     */
     @PostMapping("/favorito-invalido")
     public ResponseEntity<Map<String, String>> publicarFavoritoInvalido() {
         FavoritoEvent event = new FavoritoEvent(

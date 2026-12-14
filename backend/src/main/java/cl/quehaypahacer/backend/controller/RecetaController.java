@@ -59,7 +59,6 @@ public class RecetaController {
         return ResponseEntity.noContent().build();
     }
 
-    // Endpoint exclusivo para Administradores (evidencia de rúbrica 403)
     @GetMapping("/admin/reportes")
     @PreAuthorize("hasRole('Admin')")
     public ResponseEntity<String> obtenerReportesAdmin() {

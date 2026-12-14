@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Set;
 
-/** Encapsula RabbitAdmin: único punto del módulo admin que habla con el broker. */
+/** Encapsula RabbitAdmin: unico punto del modulo admin que habla con el broker. */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -79,7 +79,7 @@ public class RabbitAdminServiceImpl implements RabbitAdminService {
             throw new RabbitResourceProtectedException(
                     "El exchange '" + nombre + "' es del sistema y no se puede eliminar");
         }
-        // El borrado AMQP de exchange es idempotente: no distingue si existía.
+        // El borrado AMQP de exchange es idempotente: no distingue si existia.
         rabbitAdmin.deleteExchange(nombre);
         log.info("[ADMIN] Exchange eliminado: {}", nombre);
     }

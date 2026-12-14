@@ -12,16 +12,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-/**
- * Implementación de productor Kafka con KafkaTemplate tipado y logging contextual (Indicadores 1 y 4).
- * Utiliza el nombre del ingrediente como clave de particionado para garantizar orden relativo.
- * <p>
- * Convive con RabbitMQ sin afectarlo:
- * - Publica solo después del commit de la transacción (mismo patrón que los publishers RabbitMQ),
- *   por lo que una falla de Kafka nunca provoca rollback ni impide el envío de tickets/notificaciones.
- * - Cualquier excepción del envío se captura y se registra en log: el flujo del usuario continúa.
- * - El tiempo máximo de bloqueo del productor está acotado (max.block.ms en KafkaConfig).
- */
 @Component
 @RequiredArgsConstructor
 public class SpringKafkaAnaliticaEventPublisher implements KafkaAnaliticaEventPublisher {
@@ -59,7 +49,7 @@ public class SpringKafkaAnaliticaEventPublisher implements KafkaAnaliticaEventPu
                 }
             });
         } catch (Exception e) {
-            // Kafka es analítica complementaria: su falla no debe interrumpir el flujo de negocio ni RabbitMQ
+            // Kafka es analitica complementaria: su falla no debe interrumpir el flujo de negocio ni RabbitMQ
             log.error("[KAFKA PUBLISHER ERROR] Falla al publicar evento {} en '{}' (clave '{}'): {}",
                     tipo, topic, key, e.getMessage());
         }

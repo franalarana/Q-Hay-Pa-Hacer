@@ -10,16 +10,6 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
-/**
- * Consumidor asíncrono para eventos de recetas favoritas (Indicador 4 y 5).
- * <p>
- * Implementa ACK manual:
- * <ul>
- *     <li>Si el evento es válido, registra el aviso y confirma con {@code basicAck}.</li>
- *     <li>Si el evento es inválido (p. ej. {@code recetaId <= 0} o {@code accion == null}),
- *     lo rechaza con {@code basicNack(tag, false, false)} para enviarlo a su DLQ.</li>
- * </ul>
- */
 @Slf4j
 @Component
 public class FavoritoConsumer {
@@ -40,7 +30,7 @@ public class FavoritoConsumer {
     }
 
     /**
-     * Valida el evento según el contrato: recetaId > 0 y acción no nula.
+     * Valida el evento segun el contrato: recetaId > 0 y accion no nula.
      */
     private void validar(FavoritoEvent event) {
         if (event == null) {
@@ -54,9 +44,6 @@ public class FavoritoConsumer {
         }
     }
 
-    /**
-     * Simulación de procesamiento en segundo plano (p. ej. métricas de popularidad).
-     */
     private void procesarFavorito(FavoritoEvent event) {
         log.info("⭐ [{}] receta '{}' (ID: {}) marcada como {}",
                 event.usuarioCorreo(),

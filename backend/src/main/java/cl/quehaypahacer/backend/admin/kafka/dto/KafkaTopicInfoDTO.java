@@ -3,7 +3,7 @@ package cl.quehaypahacer.backend.admin.kafka.dto;
 import java.util.Map;
 
 /**
- * DTO con el estado y configuración de un tópico Kafka inspeccionado en caliente.
+ * DTO con el estado y configuracion de un topico Kafka inspeccionado en caliente.
  */
 public record KafkaTopicInfoDTO(
         String name,

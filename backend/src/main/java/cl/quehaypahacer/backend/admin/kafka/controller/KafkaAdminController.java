@@ -26,10 +26,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Endpoints REST para administración en caliente de tópicos y grupos de Kafka (Indicadores 3 y 8).
- * Requiere rol Admin mediante token JWT de Azure AD.
- */
 @Validated
 @RestController
 @RequestMapping("/api/admin/kafka")

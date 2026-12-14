@@ -10,16 +10,6 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
-/**
- * Consumidor asíncrono para notificaciones de cambios en la despensa (Indicador 4 y 5).
- * <p>
- * Implementa ACK manual:
- * <ul>
- *     <li>Si el evento es válido, emite el aviso y confirma con {@code basicAck}.</li>
- *     <li>Si el evento es inválido (p. ej. {@code ingredienteUsuarioId <= 0} o {@code accion == null}),
- *     lo rechaza con {@code basicNack(tag, false, false)} para enviarlo a la DLQ.</li>
- * </ul>
- */
 @Slf4j
 @Component
 public class NotificacionConsumer {
@@ -41,7 +31,7 @@ public class NotificacionConsumer {
     }
 
     /**
-     * Valida el evento según el contrato acordado:
+     * Valida el evento segun el contrato acordado:
      * {@code ingredienteUsuarioId == null || ingredienteUsuarioId <= 0 || accion == null}.
      */
     private void validar(NotificacionDespensaEvent event) {
@@ -56,10 +46,6 @@ public class NotificacionConsumer {
         }
     }
 
-    /**
-     * Simulación del envío de aviso al usuario.
-     * Ejemplo: "🔔 [usuario] tu despensa: Tomate AGREGADO (3 UNIDAD)"
-     */
     private void simularAviso(NotificacionDespensaEvent event) {
         String detalleCantidad = event.cantidad() != null
                 ? (event.cantidad() + (event.unidad() != null ? " " + event.unidad() : ""))

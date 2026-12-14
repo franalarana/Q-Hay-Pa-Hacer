@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
 /**
- * DTO para la creación y configuración de tópicos Kafka vía API REST.
+ * DTO para la creacion y configuracion de topicos Kafka via API REST.
  */
 public record KafkaTopicRequestDTO(
         @NotBlank(message = "El nombre del tópico no puede estar vacío")

@@ -12,11 +12,11 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * Adaptador RabbitMQ para publicación de eventos de favoritos.
+ * Adaptador RabbitMQ para publicacion de eventos de favoritos.
  * <p>
  * Publica en el exchange principal usando la routing key de favoritos.
- * Se asegura de enviar el mensaje únicamente después del commit de base de datos.
- * Si RabbitMQ está inaccesible, captura la excepción y registra un error sin fallar la petición.
+ * Se asegura de enviar el mensaje unicamente despues del commit de base de datos.
+ * Si RabbitMQ esta inaccesible, captura la excepcion y registra un error sin fallar la peticion.
  */
 @Slf4j
 @Component

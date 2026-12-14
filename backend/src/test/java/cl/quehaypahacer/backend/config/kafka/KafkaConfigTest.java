@@ -20,10 +20,6 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Verifica, sin broker, que la configuración del cliente Kafka y de los tópicos
- * declara los parámetros que exige la arquitectura (indicadores 1, 6, 7 y 8).
- */
 class KafkaConfigTest {
 
     private static final String BOOTSTRAP = "localhost:9092,localhost:9093,localhost:9094";
@@ -95,7 +91,7 @@ class KafkaConfigTest {
     void productorNoBloqueaMasDeTresSegundosSiElBrokerCae() {
         Map<String, Object> cfg = config.producerFactory(BOOTSTRAP).getConfigurationProperties();
 
-        // Protege los flujos RabbitMQ y la petición HTTP ante una caída de Kafka
+        // Protege los flujos RabbitMQ y la peticion HTTP ante una caida de Kafka
         assertThat(cfg).containsEntry(ProducerConfig.MAX_BLOCK_MS_CONFIG, 3000);
         assertThat((Integer) cfg.get(ProducerConfig.DELIVERY_TIMEOUT_MS_CONFIG))
                 .isGreaterThanOrEqualTo((Integer) cfg.get(ProducerConfig.REQUEST_TIMEOUT_MS_CONFIG));

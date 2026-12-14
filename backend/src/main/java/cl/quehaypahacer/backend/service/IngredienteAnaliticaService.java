@@ -11,10 +11,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.LongAdder;
 import java.util.stream.Collectors;
 
-/**
- * Servicio en memoria de agregación analítica en tiempo real alimentado por eventos de Kafka.
- * Emplea estructuras concurrentes de alto rendimiento (LongAdder, ConcurrentHashMap).
- */
 @Service
 public class IngredienteAnaliticaService {
 

@@ -26,10 +26,6 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /**
-     * "oid" (u "sub") del token Azure AD: identifica al usuario de forma
-     * estable entre tokens, sin depender de credenciales propias.
-     */
     @Column(name = "azure_oid", nullable = false, unique = true)
     private String azureOid;
 

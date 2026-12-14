@@ -3,7 +3,7 @@ package cl.quehaypahacer.backend.admin.kafka.dto;
 import java.util.List;
 
 /**
- * Detalle de un consumer group: miembros activos, offsets por partición y lag total.
+ * Detalle de un consumer group: miembros activos, offsets por particion y lag total.
  */
 public record KafkaConsumerGroupDetailDTO(
         String groupId,

@@ -7,11 +7,6 @@ import jakarta.validation.constraints.NotNull;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
-/**
- * Propiedades centralizadas y validadas para Apache Kafka (Streaming y Analítica).
- * Mapea la sección {@code app.kafka.*} de application.yml.
- * Cada flujo de datos (despensa / cocina) tiene su propia configuración de tópico.
- */
 @Validated
 @ConfigurationProperties(prefix = "app.kafka")
 public record KafkaProperties(
@@ -29,7 +24,7 @@ public record KafkaProperties(
             @NotBlank String ingredientesCocina
     ) {}
 
-    /** Parámetros de administración de un tópico concreto. */
+    /** Parametros de administracion de un topico concreto. */
     public record FlujoConfig(
             @NotNull @Min(1) Integer partitions,
             @NotNull Long retentionMs,

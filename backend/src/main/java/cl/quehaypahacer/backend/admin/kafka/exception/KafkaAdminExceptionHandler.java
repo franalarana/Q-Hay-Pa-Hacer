@@ -17,7 +17,6 @@ import java.util.Map;
 @RestControllerAdvice(basePackages = "cl.quehaypahacer.backend.admin.kafka")
 public class KafkaAdminExceptionHandler {
 
-    /** @PreAuthorize lanza AccessDeniedException (RuntimeException): sin esto caería en el 503 genérico. */
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<Map<String, String>> handleForbidden(AccessDeniedException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Acceso denegado: requiere rol Admin"));
@@ -28,7 +27,7 @@ public class KafkaAdminExceptionHandler {
         return ResponseEntity.badRequest().body(Map.of("error", "JSON inválido"));
     }
 
-    /** @Validated a nivel de clase valida los @PathVariable vía AOP y lanza esta excepción. */
+    /** @Validated a nivel de clase valida los @PathVariable via AOP y lanza esta excepcion. */
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<Map<String, String>> handleConstraint(ConstraintViolationException ex) {
         String detalle = ex.getConstraintViolations().stream()

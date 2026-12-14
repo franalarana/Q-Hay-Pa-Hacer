@@ -10,10 +10,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * Azure AD entrega los App roles asignados al usuario en el claim "roles"
- * del access token (no en "scp"/"scope", que es para permisos delegados).
- */
 public class AzureAdRolesConverter implements Converter<Jwt, Collection<GrantedAuthority>> {
 
     @Override

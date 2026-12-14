@@ -72,7 +72,7 @@ class KafkaAnaliticaEventPublisherTest {
         when(kafkaTemplate.send(any(), any(), any()))
                 .thenThrow(new KafkaException("Topic not present in metadata after 3000 ms"));
 
-        // Una falla de Kafka no debe romper el flujo de negocio ni la publicación RabbitMQ
+        // Una falla de Kafka no debe romper el flujo de negocio ni la publicacion RabbitMQ
         assertDoesNotThrow(() -> publisher.publicarEventoDespensa(event));
     }
 

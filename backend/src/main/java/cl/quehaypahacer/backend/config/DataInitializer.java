@@ -84,7 +84,6 @@ public class DataInitializer implements CommandLineRunner {
                                 Ingrediente.builder().nombre("Pechuga de pollo").categoria("Carnes")
                                                 .unidadBase(UnidadMedida.GRAMOS).build(),
 
-                                // cambios aqui: ingredientes agregados para las 50 recetas nuevas (chilenas y comunes)
                                 Ingrediente.builder().nombre("Zapallo").categoria("Verduras")
                                                 .unidadBase(UnidadMedida.GRAMOS).build(),
                                 Ingrediente.builder().nombre("Zanahoria").categoria("Verduras")
@@ -170,7 +169,6 @@ public class DataInitializer implements CommandLineRunner {
                                 Ingrediente.builder().nombre("Crema de leche").categoria("Huevos y Lácteos")
                                                 .unidadBase(UnidadMedida.MILILITROS).build(),
 
-                                // cambios aqui: ingredientes agregados para las 30 recetas de vida independiente/estudiante
                                 Ingrediente.builder().nombre("Vienesas").categoria("Carnes")
                                                 .unidadBase(UnidadMedida.UNIDAD).build(),
                                 Ingrediente.builder().nombre("Mermelada").categoria("Abarrotes")
@@ -181,8 +179,6 @@ public class DataInitializer implements CommandLineRunner {
                                                 .unidadBase(UnidadMedida.UNIDAD).build(),
                                 Ingrediente.builder().nombre("Avena").categoria("Abarrotes")
                                                 .unidadBase(UnidadMedida.GRAMOS).build());
-                                // hasta aqui
-                                // hasta aqui
 
                 for (Ingrediente ing : lista) {
                         Ingrediente guardado = ingredienteRepository.findByNombreIgnoreCase(ing.getNombre())
@@ -289,7 +285,6 @@ public class DataInitializer implements CommandLineRunner {
                 }
         }
 
-        // cambios aqui: helper compacto para no repetir Receta.builder()+save() en cada una de las 50 recetas nuevas
         private record Ing(String nombre, double cantidad, UnidadMedida unidad) {
         }
 
@@ -316,13 +311,7 @@ public class DataInitializer implements CommandLineRunner {
                 }
         }
 
-        /**
-         * 50 recetas chilenas y de uso común, con variedad de complejidad
-         * (Fácil/Media/Difícil), agregadas a pedido para ampliar el catálogo base.
-         */
         private void inicializarRecetasExtra(Map<String, Ingrediente> ings) {
-
-                // ---------- FÁCIL (18) ----------
 
                 receta(ings, "Ensalada Chilena",
                                 "La clásica ensalada de tomate y cebolla, infaltable en cualquier almuerzo.",
@@ -486,8 +475,6 @@ public class DataInitializer implements CommandLineRunner {
                                 ing("Jamón", 60, UnidadMedida.GRAMOS),
                                 ing("Queso rallado", 50, UnidadMedida.GRAMOS),
                                 ing("Aceite", 10, UnidadMedida.MILILITROS));
-
-                // ---------- MEDIA (21) ----------
 
                 receta(ings, "Cazuela de Pollo",
                                 "La cazuela chilena clásica, con pollo y verduras de la estación.",
@@ -713,8 +700,6 @@ public class DataInitializer implements CommandLineRunner {
                                 ing("Fideos / Pasta", 100, UnidadMedida.GRAMOS),
                                 ing("Cebolla", 1, UnidadMedida.UNIDAD));
 
-                // ---------- DIFÍCIL (11) ----------
-
                 receta(ings, "Empanadas de Pino al Horno",
                                 "Las empanadas chilenas por excelencia, con pino de carne, huevo y aceitunas.",
                                 "1. Prepara el pino: sofríe la cebolla picada en bastante aceite hasta transparentar, agrega la carne molida, comino y sal, y cocina 10 minutos. Deja enfriar.\n2. Prepara la masa mezclando harina, sal, aceite tibio y agua hasta lograr una masa lisa y elástica. Amasa 5-10 minutos y deja reposar 20 minutos.\n3. Divide la masa en bolas y estíralas en discos de unos 15 cm.\n4. Rellena cada disco con pino frío, un trozo de huevo duro, una aceituna y unas pasas.\n5. Dobla y sella los bordes con los dedos, formando los repulgues típicos.\n6. Pinta las empanadas con huevo batido y colócalas en una bandeja para horno.\n7. Hornea a 200°C durante 25-30 minutos hasta que estén doradas.\n8. Deja reposar 5 minutos antes de servir bien calientes.",
@@ -836,12 +821,10 @@ public class DataInitializer implements CommandLineRunner {
         }
 
         /**
-         * 30 recetas pensadas para jóvenes que recién viven solos: rápidas,
-         * baratas, de pocos ingredientes y bajo nivel de técnica en la cocina.
+         * 30 recetas pensadas para jovenes que recien viven solos: rapidas,
+         * baratas, de pocos ingredientes y bajo nivel de tecnica en la cocina.
          */
         private void inicializarRecetasJovenes(Map<String, Ingrediente> ings) {
-
-                // ---------- FÁCIL (20) ----------
 
                 receta(ings, "Arroz con Vienesas",
                                 "El clásico de emergencia: rápido, barato y siempre rinde.",
@@ -1013,8 +996,6 @@ public class DataInitializer implements CommandLineRunner {
                                 ing("Leche", 60, UnidadMedida.MILILITROS),
                                 ing("Mantequilla", 15, UnidadMedida.GRAMOS));
 
-                // ---------- MEDIA (8) ----------
-
                 receta(ings, "Arroz Frito con Huevo y Verduras",
                                 "Versión casera y rápida del arroz frito, usando arroz del día anterior.",
                                 "1. Bate los huevos aparte.\n2. Calienta aceite en un sartén o wok a fuego alto.\n3. Agrega la cebolla, la zanahoria y el pimentón picados en cubos pequeños y saltea 3-4 minutos.\n4. Empuja las verduras a un lado y vierte los huevos batidos, revolviendo hasta que cuajen.\n5. Agrega el arroz (idealmente frío) y mezcla todo bien, salteando 3-4 minutos más.\n6. Sazona con sal y sirve caliente.",
@@ -1093,8 +1074,6 @@ public class DataInitializer implements CommandLineRunner {
                                 ing("Salsa de tomate", 150, UnidadMedida.GRAMOS),
                                 ing("Aceite", 10, UnidadMedida.MILILITROS));
 
-                // ---------- DIFÍCIL (2) ----------
-
                 receta(ings, "Lasaña Exprés en Sartén (Individual)",
                                 "Una lasaña sin horno, hecha en capas dentro de un sartén con tapa.",
                                 "1. Sofríe la cebolla y el ajo en aceite hasta transparentar.\n2. Agrega la carne molida y cocina 6-8 minutos hasta dorar.\n3. Incorpora la salsa de tomate y cocina 10 minutos a fuego bajo.\n4. En el mismo sartén, arma capas alternando salsa, láminas de pasta (previamente hidratadas en agua caliente) y queso rallado.\n5. Tapa el sartén y cocina a fuego muy bajo 15-18 minutos hasta que la pasta esté blanda y el queso derretido.\n6. Deja reposar 5 minutos tapado antes de servir.",
@@ -1118,7 +1097,6 @@ public class DataInitializer implements CommandLineRunner {
                                 ing("Queso rallado", 40, UnidadMedida.GRAMOS));
         }
 
-        // cambios aqui: 2 recetas de premio para perrito/gatito, agregadas al final del catálogo
         private void inicializarRecetasPremioMascotas(Map<String, Ingrediente> ings) {
 
                 if (!recetaRepository.existsByTitulo("Galletas al Estilo Cheto")) {

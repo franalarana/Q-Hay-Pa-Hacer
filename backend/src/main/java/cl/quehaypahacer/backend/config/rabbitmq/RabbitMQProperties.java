@@ -6,15 +6,6 @@ import jakarta.validation.constraints.NotNull;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
-/**
- * Nombres centralizados de la mensajería RabbitMQ (Indicador 1).
- * <p>
- * Todos los valores se leen desde {@code app.rabbitmq.*} en application.yml.
- * Ninguna otra clase debe escribir nombres de colas, exchanges o routing keys
- * como texto literal: siempre se inyecta este bean.
- * <p>
- * Si falta algún valor, la aplicación no arranca (validación con @Validated).
- */
 @Validated
 @ConfigurationProperties(prefix = "app.rabbitmq")
 public record RabbitMQProperties(
@@ -23,14 +14,12 @@ public record RabbitMQProperties(
         @Valid @NotNull RoutingKeys routingKeys
 ) {
 
-    /** Exchange principal de negocio y Dead Letter Exchange (DLX). */
     public record Exchanges(
             @NotBlank String principal,
             @NotBlank String deadLetter
     ) {
     }
 
-    /** Colas de trabajo y sus colas de mensajes fallidos (DLQ). */
     public record Queues(
             @NotBlank String tickets,
             @NotBlank String notificaciones,

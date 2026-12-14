@@ -17,10 +17,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Demuestra la matriz 401 / 403 / 200 para un endpoint restringido por rol
- * (no por ownership): GET /api/usuarios solo lo puede ver un Admin.
- */
 @WebMvcTest(UsuarioController.class)
 @Import(SecurityConfig.class)
 class UsuarioControllerSecurityTest {

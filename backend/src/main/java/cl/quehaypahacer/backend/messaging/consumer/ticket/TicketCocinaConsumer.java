@@ -10,16 +10,6 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
-/**
- * Consumidor asíncrono para generar fichas/tickets de cocinado (Indicador 4 y 5).
- * <p>
- * Implementa ACK manual:
- * <ul>
- *     <li>Si el evento es válido, procesa la ficha y envía {@code basicAck}.</li>
- *     <li>Si el evento viola las reglas de negocio (p. ej. {@code recetaId <= 0}),
- *     lo rechaza con {@code basicNack(tag, false, false)} para enviarlo al Dead Letter Exchange.</li>
- * </ul>
- */
 @Slf4j
 @Component
 public class TicketCocinaConsumer {
@@ -40,8 +30,8 @@ public class TicketCocinaConsumer {
     }
 
     /**
-     * Valida el evento según el contrato acordado.
-     * Un evento es inválido si {@code recetaId == null || recetaId <= 0}.
+     * Valida el evento segun el contrato acordado.
+     * Un evento es invalido si {@code recetaId == null || recetaId <= 0}.
      */
     private void validar(TicketCocinaEvent event) {
         if (event == null) {
@@ -53,7 +43,7 @@ public class TicketCocinaConsumer {
     }
 
     /**
-     * Simulación de generación del ticket / ficha de cocinado.
+     * Simulacion de generacion del ticket / ficha de cocinado.
      */
     private void generarTicket(TicketCocinaEvent event) {
         log.info("""
