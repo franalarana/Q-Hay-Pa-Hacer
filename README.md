@@ -78,15 +78,6 @@ Base `/api/admin/rabbitmq`, solo rol `Admin`. El controlador delega en `RabbitAd
 
 Errores: 400 si la validación falla (nombre vacío, caracteres inválidos o JSON malformado), 401 sin token, 403 sin rol Admin y 503 si el broker no responde.
 
-### Conceptos para la defensa
-
-- **ACK**: el consumidor confirma que procesó el mensaje; sin ACK el broker lo considera pendiente. `basicNack` sin reencolar lo envía al DLX.
-- **Durabilidad**: la cola o el exchange sobrevive a un reinicio del broker (`durable=true`).
-- **Persistencia**: el mensaje se guarda en disco. Spring AMQP publica los mensajes como persistentes por defecto, pero solo sobreviven a un reinicio si además están en una cola durable.
-- **DLQ**: cola donde caen los mensajes rechazados, expirados o que fallaron al convertirse, para auditarlos sin perderlos.
-
-Guía de trabajo del equipo (RabbitMQ): [RABBITMQ_GUIA_EQUIPO.md](RABBITMQ_GUIA_EQUIPO.md).
-
 ## Apache Kafka: streaming y analítica en tiempo real
 
 El backend integra Apache Kafka para el procesamiento continuo de eventos y analítica de ingredientes en tiempo real, complementando a RabbitMQ sin afectar sus flujos:
@@ -99,8 +90,6 @@ El backend integra Apache Kafka para el procesamiento continuo de eventos y anal
 - **Módulo Administrador REST**: `/api/admin/kafka` permite crear, inspeccionar y eliminar tópicos en caliente, así como listar los consumer groups mediante `AdminClient`.
 - **Panel Web Kafka-UI**: disponible en http://localhost:8085.
 
-Guía completa de trabajo y defensa de Kafka: [KAFKA_GUIA_EQUIPO.md](KAFKA_GUIA_EQUIPO.md).
-
 ### Tests
 
 ```powershell
@@ -109,3 +98,19 @@ cd backend
 ```
 
 `BackendApplicationTests` necesita una base de datos MySQL accesible; sin ella falla al cargar el contexto.
+
+---
+
+👩‍💻 Autores
+
+Benjamin Aravena
+Estudiante de Ingenieria en Informatica mencion Desarrollo Software– Duoc UC
+
+Francisca Guerrero
+Estudiante de Ingenieria en Informatica mencion Desarrollo Software– Duoc UC
+
+Francisca Lopez
+Estudiante de Ingenieria en Informatica mencion Desarrollo Software– Duoc UC
+
+Nicolas Perez
+Estudiante de Ingenieria en Informatica mencion Desarrollo Software– Duoc UC
