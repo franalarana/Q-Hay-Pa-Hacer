@@ -1,5 +1,5 @@
 services:
-  # Broker de mensajería RabbitMQ en Clúster de 2 nodos (AMQP 5672/5673 + panel web 15672/15673)
+  # Broker de mensajería RabbitMQ en Clúster de 2 nodos 
   # Nodo 1 del Clúster
   rabbitmq1:
     image: rabbitmq:3.13-management
@@ -27,7 +27,7 @@ services:
           - rabbitmq
           - rabbit1
 
-  # Nodo 2 del Clúster (se integra automáticamente a rabbit1 mediante classic_config)
+  # Nodo 2 del Clúster 
   rabbitmq2:
     image: rabbitmq:3.13-management
     container_name: quehaypahacer_rabbitmq2
@@ -56,7 +56,7 @@ services:
         aliases:
           - rabbit2
 
-  # Coordinador Zookeeper para Apache Kafka (Indicador Evaluación 5)
+  # Coordinador Zookeeper para Apache Kafka 
   zookeeper:
     image: confluentinc/cp-zookeeper:7.5.0
     container_name: quehaypahacer_zookeeper
@@ -69,10 +69,7 @@ services:
     networks:
       - quehaypahacer_net
 
-  # Clúster Kafka de 3 brokers coordinados por Zookeeper (Indicador Evaluación 5)
-  # Cada broker escucha en 2 listeners:
-  #   PLAINTEXT      → kafkaN:29092  (tráfico dentro de la red Docker: backend, kafka-ui, réplicas)
-  #   PLAINTEXT_HOST → localhost:909N (backend corriendo fuera de Docker, desde el PC)
+  # Clúster Kafka de 3 brokers coordinados por Zookeeper 
   kafka1:
     image: confluentinc/cp-kafka:7.5.0
     container_name: quehaypahacer_kafka1
@@ -166,7 +163,7 @@ services:
     networks:
       - quehaypahacer_net
 
-  # Panel visual web Kafka-UI para administración de brokers, tópicos y mensajes 
+  # Panel visual web Kafka-UI 
   kafka-ui:
     image: provectuslabs/kafka-ui:latest
     container_name: quehaypahacer_kafka_ui
@@ -222,7 +219,7 @@ services:
     networks:
       - quehaypahacer_net
 
-  # Frontend React SPA (Nginx)
+  # Frontend React SPA 
   frontend:
     build:
       context: ./frontend
